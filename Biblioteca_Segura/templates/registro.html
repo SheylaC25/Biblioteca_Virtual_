@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro · Biblioteca Segura</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 80% 10%, rgba(0,212,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 90%, rgba(124,58,237,0.07) 0%, transparent 60%);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 0 60px rgba(0,212,255,0.05), 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .logo-text { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1rem; }
+  .logo-sub  { font-size: 0.7rem; color: var(--muted); }
+
+  h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 2rem; }
+
+  /* Alertas flash */
+  .alert {
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.2rem;
+    font-size: 0.85rem;
+    border-left: 3px solid;
+  }
+  .alert-danger  { background: rgba(239,68,68,.1);  border-color: var(--danger);  color: #fca5a5; }
+  .alert-warning { background: rgba(245,158,11,.1); border-color: var(--warning); color: #fcd34d; }
+  .alert-success { background: rgba(16,185,129,.1); border-color: var(--success); color: #6ee7b7; }
+
+  /* Formulario */
+  .field { margin-bottom: 1.2rem; }
+  label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
+
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: .9rem;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,.12);
+  }
+
+  /* Medidor de fuerza */
+  .strength-wrap { margin-top: .6rem; }
+  .strength-bar {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--surface2);
+    overflow: hidden;
+    margin-bottom: .4rem;
+  }
+  .strength-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width .4s, background .4s;
+    width: 0%;
+  }
+  .strength-label { font-size: .75rem; color: var(--muted); }
+
+  /* Criterios */
+  .criterios {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: .6rem;
+    display: none;
+  }
+  .criterios.visible { display: block; }
+  .criterios-title { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .6rem; }
+  .criterio { font-size: .82rem; padding: .2rem 0; display: flex; align-items: center; gap: .4rem; }
+  .criterio.ok  { color: var(--success); }
+  .criterio.err { color: #94a3b8; }
+
+  /* Rol badge */
+  .rol-info {
+    background: rgba(124,58,237,.1);
+    border: 1px solid rgba(124,58,237,.3);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    font-size: .82rem;
+    color: #c4b5fd;
+    display: flex; align-items: center; gap: .5rem;
+    margin-bottom: 1.4rem;
+  }
+
+  /* Botón */
+  .btn {
+    width: 100%;
+    padding: .85rem;
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    color: #0a0e17;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: opacity .2s, transform .15s;
+    letter-spacing: .03em;
+    margin-top: .5rem;
+  }
+  .btn:hover { opacity: .9; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .link-row { text-align: center; margin-top: 1.2rem; font-size: .85rem; color: var(--muted); }
+  .link-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .link-row a:hover { text-decoration: underline; }
+
+  /* Tag de seguridad */
+  .security-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .tag {
+    font-size: .7rem; font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,212,255,.08); color: var(--accent);
+    border: 1px solid rgba(0,212,255,.2);
+    padding: .25rem .6rem; border-radius: 99px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div>
+      <div class="logo-text">BIBLIOTECA SEGURA</div>
+      <div class="logo-sub">Sistema de Información Seguro</div>
+    </div>
+  </div>
+
+  <h1>Crear cuenta</h1>
+  <p class="subtitle">Registro de nuevo usuario al sistema</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="rol-info">
+    🛡️ <span>Todos los nuevos usuarios reciben el rol <strong>USER</strong> por defecto. (<em>Principio de Mínimo Privilegio</em>)</span>
+  </div>
+
+  <form method="POST" action="/registro" id="formRegistro">
+
+    <div class="field">
+      <label for="username">Nombre de usuario</label>
+      <input type="text" id="username" name="username" placeholder="ej: juanp98" required maxlength="20" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" required>
+    </div>
+
+    <div class="field">
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" name="password" placeholder="Contraseña segura..." required autocomplete="new-password">
+      <div class="strength-wrap" id="strengthWrap" style="display:none">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel"></div>
+      </div>
+      <div class="criterios" id="criterios">
+        <div class="criterios-title">Requisitos de contraseña</div>
+        <div id="criteriosList"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="confirm_password">Confirmar contraseña</label>
+      <input type="password" id="confirm_password" name="confirm_password" placeholder="Repite la contraseña..." required autocomplete="new-password">
+      <div id="matchMsg" style="font-size:.8rem;margin-top:.4rem;"></div>
+    </div>
+
+    <button type="submit" class="btn" id="btnSubmit">🔐 Crear cuenta</button>
+  </form>
+
+  <div class="link-row">
+    ¿Ya tienes cuenta? <a href="/login">Iniciar sesión</a>
+  </div>
+
+  <div class="security-tags">
+    <span class="tag">bcrypt</span>
+    <span class="tag">RBAC</span>
+    <span class="tag">Mínimo Privilegio</span>
+    <span class="tag">2FA TOTP</span>
+    <span class="tag">Tríada CID</span>
+  </div>
+</div>
+
+<script>
+const passwordInput  = document.getElementById('password');
+const confirmInput   = document.getElementById('confirm_password');
+const strengthWrap   = document.getElementById('strengthWrap');
+const strengthFill   = document.getElementById('strengthFill');
+const strengthLabel  = document.getElementById('strengthLabel');
+const criteriosBox   = document.getElementById('criterios');
+const criteriosList  = document.getElementById('criteriosList');
+const matchMsg       = document.getElementById('matchMsg');
+const btnSubmit      = document.getElementById('btnSubmit');
+
+// Validación en tiempo real via API
+passwordInput.addEventListener('input', async () => {
+  const pass = passwordInput.value;
+  if (!pass) {
+    strengthWrap.style.display = 'none';
+    criteriosBox.classList.remove('visible');
+    return;
+  }
+
+  strengthWrap.style.display = 'block';
+  criteriosBox.classList.add('visible');
+
+  try {
+    const resp = await fetch('/api/validar_password', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({password: pass})
+    });
+    const data = await resp.json();
+
+    // Medidor de fuerza
+    strengthFill.style.width  = data.fuerza + '%';
+    strengthFill.style.background = data.color;
+    strengthLabel.textContent = `Fuerza: ${data.nivel} (${data.fuerza}/100)`;
+    strengthLabel.style.color = data.color;
+
+    // Lista de criterios
+    criteriosList.innerHTML = data.criterios.map(c => {
+      const ok = c.startsWith('✅');
+      return `<div class="criterio ${ok ? 'ok' : 'err'}">${c}</div>`;
+    }).join('');
+
+  } catch(e) { console.error(e); }
+
+  // Verificar coincidencia
+  checkMatch();
+});
+
+confirmInput.addEventListener('input', checkMatch);
+
+function checkMatch() {
+  const p = passwordInput.value;
+  const c = confirmInput.value;
+  if (!c) { matchMsg.textContent = ''; return; }
+  if (p === c) {
+    matchMsg.textContent = '✅ Las contraseñas coinciden';
+    matchMsg.style.color = '#10b981';
+  } else {
+    matchMsg.textContent = '❌ Las contraseñas no coinciden';
+    matchMsg.style.color = '#ef4444';
+  }
+}
+</script>
+</body>
+</html>

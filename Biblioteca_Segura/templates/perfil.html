@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Perfil · Biblioteca Segura</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e17;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;--accent:#00d4ff;--accent2:#7c3aed;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;}
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;}
+  .nav-left{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+  .nav-title{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.95rem;}
+  .nav-right{display:flex;gap:1rem;}
+  .btn-nav{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:.4rem .9rem;border-radius:8px;font-size:.8rem;text-decoration:none;}
+  .btn-logout{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.3);padding:.4rem .9rem;border-radius:8px;font-size:.8rem;text-decoration:none;}
+  .container{max-width:550px;margin:3rem auto;padding:0 1rem;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;}
+  .avatar{width:70px;height:70px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:1.5rem;}
+  h1{font-size:1.4rem;margin-bottom:.3rem;}
+  .rol-badge{font-family:'JetBrains Mono',monospace;font-size:.78rem;padding:.3rem .8rem;border-radius:99px;font-weight:700;display:inline-block;margin-bottom:1.5rem;}
+  .rol-USER{background:rgba(0,212,255,.1);color:var(--accent);border:1px solid rgba(0,212,255,.3);}
+  .rol-ADMIN{background:rgba(124,58,237,.1);color:#c4b5fd;border:1px solid rgba(124,58,237,.3);}
+  .rol-AUDITOR{background:rgba(245,158,11,.1);color:#fcd34d;border:1px solid rgba(245,158,11,.3);}
+  .info-row{display:flex;justify-content:space-between;padding:.85rem 0;border-bottom:1px solid var(--border);font-size:.9rem;}
+  .info-row:last-child{border-bottom:none;}
+  .info-label{color:var(--muted);}
+  .info-val{font-weight:600;text-align:right;}
+  .security-note{margin-top:1.5rem;padding:1rem;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:10px;font-size:.82rem;color:#7dd3fc;line-height:1.6;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-left">
+    <div class="logo-icon">📚</div>
+    <span class="nav-title">BIBLIOTECA SEGURA</span>
+  </div>
+  <div class="nav-right">
+    <a href="/panel" class="btn-nav">← Panel</a>
+    <a href="/logout" class="btn-logout">Salir</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="card">
+    <div class="avatar">👤</div>
+    <h1>{{ usuario[1] }}</h1>
+    <span class="rol-badge rol-{{ usuario[3] }}">{{ usuario[3] }}</span>
+
+    <div class="info-row">
+      <span class="info-label">ID de usuario</span>
+      <span class="info-val" style="font-family:'JetBrains Mono',monospace">#{{ usuario[0] }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Nombre de usuario</span>
+      <span class="info-val">{{ usuario[1] }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Correo electrónico</span>
+      <span class="info-val">{{ usuario[2] }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Rol asignado</span>
+      <span class="info-val">{{ usuario[3] }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Fecha de registro</span>
+      <span class="info-val" style="font-family:'JetBrains Mono',monospace;font-size:.82rem">{{ usuario[4] }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Contraseña almacenada</span>
+      <span class="info-val" style="color:#10b981">bcrypt hash ✓</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">2FA (TOTP)</span>
+      <span class="info-val" style="color:#10b981">Activo ✓</span>
+    </div>
+
+    <div class="security-note">
+      🔒 <strong>Tríada CID aplicada:</strong><br>
+      <strong>Confidencialidad</strong> — Tu contraseña nunca se almacena en texto plano (bcrypt).<br>
+      <strong>Integridad</strong> — Toda actividad queda registrada en logs de auditoría.<br>
+      <strong>Disponibilidad</strong> — El sistema garantiza acceso a los recursos según tu rol.
+    </div>
+  </div>
+</div>
+</body>
+</html>
