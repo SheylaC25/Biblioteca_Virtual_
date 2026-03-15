@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificación 2FA · Biblioteca Segura</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0e17;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;--accent:#00d4ff;--accent2:#7c3aed;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b; }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem; }
+  .card { width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem;box-shadow:0 20px 60px rgba(0,0,0,.4); }
+  .logo { display:flex;align-items:center;gap:10px;margin-bottom:2rem; }
+  .logo-icon { width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem; }
+  .logo-text { font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem; }
+  .logo-sub { font-size:.7rem;color:var(--muted); }
+  h1 { font-size:1.5rem;font-weight:700;margin-bottom:.4rem; }
+  .subtitle { font-size:.85rem;color:var(--muted);margin-bottom:1.5rem; }
+  .alert { padding:.85rem 1rem;border-radius:8px;margin-bottom:1.2rem;font-size:.85rem;border-left:3px solid; }
+  .alert-danger { background:rgba(239,68,68,.1);border-color:var(--danger);color:#fca5a5; }
+  .steps { display:flex;gap:.5rem;margin-bottom:1.5rem; }
+  .step { flex:1;padding:.5rem;background:var(--surface2);border-radius:8px;text-align:center;font-size:.75rem;border:1px solid var(--border); }
+  .step.done { border-color:var(--success);color:var(--success); }
+  .step.active { border-color:var(--accent);color:var(--accent); }
+  .step-num { font-weight:700;display:block; }
+  .field { margin-bottom:1.2rem; }
+  label { display:block;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem; }
+  .code-input { width:100%;background:var(--surface2);border:2px solid var(--accent);border-radius:8px;padding:1rem;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1.8rem;text-align:center;letter-spacing:.5em;outline:none;transition:box-shadow .2s; }
+  .code-input:focus { box-shadow:0 0 0 3px rgba(0,212,255,.2); }
+  .btn { width:100%;padding:.85rem;background:linear-gradient(135deg,var(--accent),#0099bb);color:#0a0e17;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;margin-top:.5rem; }
+  .qr-section { margin-bottom:1.5rem;padding:1.2rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px; }
+  .qr-section h3 { font-size:.9rem;color:var(--accent);margin-bottom:.5rem; }
+  .qr-section p { font-size:.8rem;color:var(--muted);margin-bottom:.8rem;line-height:1.5; }
+  .qr-img { text-align:center; }
+  .qr-img img { border-radius:8px;border:4px solid white; }
+  .secret-box { font-family:'JetBrains Mono',monospace;font-size:.8rem;background:rgba(0,212,255,.05);border:1px dashed rgba(0,212,255,.3);border-radius:6px;padding:.5rem;text-align:center;color:var(--accent);margin-top:.6rem;word-break:break-all; }
+  .info-box { background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:.8rem 1rem;font-size:.8rem;color:#6ee7b7;margin-bottom:1.2rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div><div class="logo-text">BIBLIOTECA SEGURA</div><div class="logo-sub">Sistema de Información Seguro</div></div>
+  </div>
+
+  <h1>Verificación 2FA</h1>
+  <p class="subtitle">Hola, <strong>{{ username }}</strong>. Ingresa tu código TOTP.</p>
+
+  <div class="steps">
+    <div class="step done"><span class="step-num">✓</span>Contraseña</div>
+    <div class="step active"><span class="step-num">2</span>Código TOTP</div>
+    <div class="step"><span class="step-num">3</span>Acceso</div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if qr_data %}
+  <div class="qr-section">
+    <h3>🔐 Primera vez: Configura tu autenticador</h3>
+    <p>Escanea este código QR con <strong>Google Authenticator</strong> o <strong>Microsoft Authenticator</strong>:</p>
+    <div class="qr-img">
+      <img src="data:image/png;base64,{{ qr_data }}" width="180" alt="QR TOTP">
+    </div>
+    <div class="secret-box">O ingresa el secreto manualmente en tu app</div>
+  </div>
+  {% else %}
+  <div class="info-box">
+    📱 Abre tu app autenticadora y copia el código de 6 dígitos para <strong>Biblioteca Segura</strong>.
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/2fa">
+    <div class="field">
+      <label for="codigo">Código de verificación (6 dígitos)</label>
+      <input type="text" class="code-input" id="codigo" name="codigo"
+             placeholder="000000" maxlength="6" pattern="\d{6}"
+             required autofocus autocomplete="one-time-code">
+    </div>
+    <button type="submit" class="btn">🔓 Verificar e ingresar</button>
+  </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login · Biblioteca Segura</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17; --surface: #111827; --surface2: #1a2235;
+    --border: #1e2d45; --accent: #00d4ff; --accent2: #7c3aed;
+    --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+    --text: #e2e8f0; --muted: #64748b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh; display:flex; align-items:center; justify-content:center; padding:2rem 1rem;
+    background-image: radial-gradient(ellipse 60% 50% at 20% 20%, rgba(0,212,255,.07) 0%, transparent 60%),
+                      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(124,58,237,.07) 0%, transparent 60%);
+  }
+  .card { width:100%; max-width:420px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2.5rem; box-shadow:0 20px 60px rgba(0,0,0,.4); }
+  .logo { display:flex; align-items:center; gap:10px; margin-bottom:2rem; }
+  .logo-icon { width:40px;height:40px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:10px; display:flex;align-items:center;justify-content:center; font-size:1.2rem; }
+  .logo-text { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1rem; }
+  .logo-sub  { font-size:.7rem; color:var(--muted); }
+  h1 { font-size:1.5rem; font-weight:700; margin-bottom:.4rem; }
+  .subtitle { font-size:.85rem; color:var(--muted); margin-bottom:2rem; }
+  .alert { padding:.85rem 1rem; border-radius:8px; margin-bottom:1.2rem; font-size:.85rem; border-left:3px solid; }
+  .alert-danger  { background:rgba(239,68,68,.1); border-color:var(--danger); color:#fca5a5; }
+  .alert-warning { background:rgba(245,158,11,.1); border-color:var(--warning); color:#fcd34d; }
+  .alert-success { background:rgba(16,185,129,.1); border-color:var(--success); color:#6ee7b7; }
+  .alert-info    { background:rgba(0,212,255,.1);  border-color:var(--accent);  color:#7dd3fc; }
+  .field { margin-bottom:1.2rem; }
+  label { display:block; font-size:.8rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.5rem; }
+  input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:.75rem 1rem; color:var(--text); font-family:'Sora',sans-serif; font-size:.9rem; transition:border-color .2s; outline:none; }
+  input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,212,255,.12); }
+  .btn { width:100%; padding:.85rem; background:linear-gradient(135deg,var(--accent),#0099bb); color:#0a0e17; border:none; border-radius:8px; font-family:'Sora',sans-serif; font-weight:700; font-size:.95rem; cursor:pointer; transition:opacity .2s; margin-top:.5rem; }
+  .btn:hover { opacity:.9; }
+  .link-row { text-align:center; margin-top:1.2rem; font-size:.85rem; color:var(--muted); }
+  .link-row a { color:var(--accent); text-decoration:none; font-weight:600; }
+  .steps { display:flex; gap:.5rem; margin-bottom:1.5rem; }
+  .step { flex:1; padding:.5rem; background:var(--surface2); border-radius:8px; text-align:center; font-size:.75rem; border:1px solid var(--border); }
+  .step.active { border-color:var(--accent); color:var(--accent); }
+  .step-num { font-weight:700; display:block; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div>
+      <div class="logo-text">BIBLIOTECA SEGURA</div>
+      <div class="logo-sub">Sistema de Información Seguro</div>
+    </div>
+  </div>
+
+  <h1>Iniciar sesión</h1>
+  <p class="subtitle">Autenticación de dos factores (MFA)</p>
+
+  <div class="steps">
+    <div class="step active"><span class="step-num">1</span>Contraseña</div>
+    <div class="step"><span class="step-num">2</span>Código TOTP</div>
+    <div class="step"><span class="step-num">3</span>Acceso</div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" action="/login">
+    <div class="field">
+      <label for="username">Usuario</label>
+      <input type="text" id="username" name="username" placeholder="Tu nombre de usuario" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" name="password" placeholder="Tu contraseña" required>
+    </div>
+    <button type="submit" class="btn">→ Continuar</button>
+  </form>
+
+  <div class="link-row">
+    ¿No tienes cuenta? <a href="/registro">Registrarse</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Usuarios · Biblioteca Segura</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0e17;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;--accent:#00d4ff;--accent2:#7c3aed;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b; }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh; }
+  nav { background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between; }
+  .nav-left { display:flex;align-items:center;gap:12px; }
+  .logo-icon { width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem; }
+  .nav-title { font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.95rem; }
+  .nav-right { display:flex;gap:1rem; }
+  .btn-nav { background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:.4rem .9rem;border-radius:8px;font-size:.8rem;cursor:pointer;text-decoration:none;font-family:'Sora',sans-serif; }
+  .btn-logout { background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.3);padding:.4rem .9rem;border-radius:8px;font-size:.8rem;cursor:pointer;text-decoration:none;font-family:'Sora',sans-serif; }
+  .container { max-width:1100px;margin:0 auto;padding:2rem 1rem; }
+  h1 { font-size:1.5rem;margin-bottom:.3rem; }
+  .subtitle { color:var(--muted);font-size:.9rem;margin-bottom:2rem; }
+  .alert { padding:.85rem 1rem;border-radius:8px;margin-bottom:1.5rem;font-size:.85rem;border-left:3px solid; }
+  .alert-success { background:rgba(16,185,129,.1);border-color:var(--success);color:#6ee7b7; }
+  .alert-warning { background:rgba(245,158,11,.1);border-color:var(--warning);color:#fcd34d; }
+  .section { background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem; }
+  .section h2 { font-size:1.05rem;margin-bottom:1rem; }
+  table { width:100%;border-collapse:collapse; }
+  th { text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.6rem .8rem;border-bottom:1px solid var(--border); }
+  td { padding:.75rem .8rem;font-size:.85rem;border-bottom:1px solid rgba(30,45,69,.5);vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  .rol-badge { font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.25rem .6rem;border-radius:99px;font-weight:700; }
+  .rol-USER    { background:rgba(0,212,255,.1);color:var(--accent);border:1px solid rgba(0,212,255,.3); }
+  .rol-ADMIN   { background:rgba(124,58,237,.1);color:#c4b5fd;border:1px solid rgba(124,58,237,.3); }
+  .rol-AUDITOR { background:rgba(245,158,11,.1);color:#fcd34d;border:1px solid rgba(245,158,11,.3); }
+  select { background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:.3rem .6rem;border-radius:6px;font-size:.82rem;font-family:'Sora',sans-serif; }
+  .btn-assign { background:linear-gradient(135deg,var(--accent),#0099bb);color:#0a0e17;border:none;padding:.35rem .8rem;border-radius:6px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif; }
+  .active-badge { background:rgba(16,185,129,.1);color:var(--success);border:1px solid rgba(16,185,129,.3);padding:.2rem .5rem;border-radius:99px;font-size:.72rem; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-left">
+    <div class="logo-icon">📚</div>
+    <span class="nav-title">BIBLIOTECA SEGURA</span>
+  </div>
+  <div class="nav-right">
+    <a href="/panel" class="btn-nav">← Panel</a>
+    <a href="/logout" class="btn-logout">Salir</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h1>👥 Gestión de Usuarios</h1>
+  <p class="subtitle">Panel de administración — Solo accesible con rol <strong>ADMIN</strong> (RBAC)</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="section">
+    <h2>📋 Todos los usuarios del sistema</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Usuario</th><th>Email</th><th>Rol actual</th><th>Registro</th><th>Estado</th><th>Cambiar Rol</th></tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td style="font-family:'JetBrains Mono',monospace;color:var(--muted)">{{ u[0] }}</td>
+          <td><strong>{{ u[1] }}</strong></td>
+          <td style="color:var(--muted)">{{ u[2] }}</td>
+          <td><span class="rol-badge rol-{{ u[3] }}">{{ u[3] }}</span></td>
+          <td style="color:var(--muted);font-size:.8rem">{{ u[4] }}</td>
+          <td>
+            {% if u[5] %}
+              <span class="active-badge">Activo</span>
+            {% else %}
+              <span style="color:var(--danger);font-size:.75rem">Inactivo</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="/admin/asignar_rol" style="display:flex;gap:.4rem;align-items:center">
+              <input type="hidden" name="usuario_id" value="{{ u[0] }}">
+              <select name="rol">
+                <option value="USER"    {% if u[3]=='USER'    %}selected{% endif %}>USER</option>
+                <option value="ADMIN"   {% if u[3]=='ADMIN'   %}selected{% endif %}>ADMIN</option>
+                <option value="AUDITOR" {% if u[3]=='AUDITOR' %}selected{% endif %}>AUDITOR</option>
+              </select>
+              <button type="submit" class="btn-assign">Guardar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
