@@ -16,6 +16,7 @@ import base64
 import re
 import datetime
 import os
+from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)  # Clave secreta para sesiones
@@ -44,14 +45,29 @@ def init_db():
         )
     ''')
 
-    # Tabla libros
+    # Tabla libros (con stock en lugar de solo disponible)
     c.execute('''
         CREATE TABLE IF NOT EXISTS libros (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             titulo TEXT NOT NULL,
             autor TEXT NOT NULL,
             anio INTEGER,
+            stock INTEGER DEFAULT 5,
             disponible INTEGER DEFAULT 1
+        )
+    ''')
+
+    # Tabla reservas
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS reservas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL,
+            libro_id INTEGER NOT NULL,
+            fecha_reserva TEXT NOT NULL,
+            fecha_devolucion TEXT,
+            estado TEXT DEFAULT 'activa',
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+            FOREIGN KEY (libro_id) REFERENCES libros(id)
         )
     ''')
 
@@ -79,16 +95,16 @@ def init_db():
     except sqlite3.IntegrityError:
         pass  # Admin ya existe
 
-    # Insertar libros de ejemplo
+    # Insertar libros de ejemplo con stock
     libros_ejemplo = [
-        ('El Quijote', 'Miguel de Cervantes', 1605),
-        ('Cien Años de Soledad', 'Gabriel García Márquez', 1967),
-        ('1984', 'George Orwell', 1949),
-        ('El Principito', 'Antoine de Saint-Exupéry', 1943),
+        ('El Quijote', 'Miguel de Cervantes', 1605, 3),
+        ('Cien Años de Soledad', 'Gabriel García Márquez', 1967, 2),
+        ('1984', 'George Orwell', 1949, 4),
+        ('El Principito', 'Antoine de Saint-Exupéry', 1943, 1),
     ]
     for libro in libros_ejemplo:
         try:
-            c.execute('INSERT INTO libros (titulo, autor, anio) VALUES (?, ?, ?)', libro)
+            c.execute('INSERT INTO libros (titulo, autor, anio, stock) VALUES (?, ?, ?, ?)', libro)
         except:
             pass
 
@@ -198,11 +214,22 @@ def obtener_ip():
     return request.remote_addr or "0.0.0.0"
 
 
+def verificar_stock(libro_id):
+    """Verifica si hay stock disponible para un libro."""
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    c.execute('SELECT stock FROM libros WHERE id = ?', (libro_id,))
+    resultado = c.fetchone()
+    conn.close()
+    
+    if resultado and resultado[0] > 0:
+        return True, resultado[0]
+    return False, 0
+
+
 # ============================================================
 #  DECORADORES DE AUTORIZACIÓN - RBAC
 # ============================================================
-
-from functools import wraps
 
 def requiere_login(f):
     """Verifica que el usuario esté autenticado."""
@@ -425,9 +452,12 @@ def panel():
     c = conn.cursor()
     c.execute('SELECT * FROM usuarios WHERE id = ?', (session['usuario_id'],))
     usuario = c.fetchone()
-    c.execute('SELECT * FROM libros WHERE disponible = 1')
+    
+    # Mostrar todos los libros, no solo los disponibles
+    c.execute('SELECT id, titulo, autor, anio, stock FROM libros ORDER BY titulo')
     libros = c.fetchall()
     conn.close()
+    
     return render_template('panel.html', usuario=usuario, libros=libros, rol=session['rol'])
 
 
@@ -440,8 +470,150 @@ def perfil():
     c.execute('SELECT id, username, email, role, fecha_registro FROM usuarios WHERE id = ?',
               (session['usuario_id'],))
     usuario = c.fetchone()
+    
+    # Obtener reservas del usuario
+    c.execute('''
+        SELECT r.id, l.titulo, r.fecha_reserva, r.estado 
+        FROM reservas r
+        JOIN libros l ON r.libro_id = l.id
+        WHERE r.usuario_id = ?
+        ORDER BY r.fecha_reserva DESC
+    ''', (session['usuario_id'],))
+    reservas = c.fetchall()
     conn.close()
-    return render_template('perfil.html', usuario=usuario)
+    
+    return render_template('perfil.html', usuario=usuario, reservas=reservas)
+
+
+# ============================================================
+#  RUTAS - RESERVAS
+# ============================================================
+
+@app.route('/reservar/<int:libro_id>')
+@requiere_login
+def reservar_libro(libro_id):
+    """Permite a un usuario reservar un libro."""
+    
+    # Solo usuarios pueden reservar
+    if session.get('rol') != 'USER':
+        flash('🚫 Solo los usuarios pueden reservar libros.', 'warning')
+        return redirect(url_for('panel'))
+    
+    # Verificar stock
+    hay_stock, stock_actual = verificar_stock(libro_id)
+    if not hay_stock:
+        flash('❌ Lo sentimos, este libro no está disponible.', 'danger')
+        return redirect(url_for('panel'))
+    
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    
+    try:
+        # Verificar que el libro existe y tiene stock (doble verificación)
+        c.execute('SELECT stock FROM libros WHERE id = ?', (libro_id,))
+        libro = c.fetchone()
+        
+        if not libro or libro[0] <= 0:
+            flash('❌ El libro no está disponible.', 'danger')
+            conn.close()
+            return redirect(url_for('panel'))
+        
+        # Verificar que el usuario no tenga ya este libro reservado
+        c.execute('''
+            SELECT id FROM reservas 
+            WHERE usuario_id = ? AND libro_id = ? AND estado = 'activa'
+        ''', (session['usuario_id'], libro_id))
+        
+        if c.fetchone():
+            flash('⚠️ Ya tienes una reserva activa para este libro.', 'warning')
+            conn.close()
+            return redirect(url_for('panel'))
+        
+        # Crear reserva
+        c.execute('''
+            INSERT INTO reservas (usuario_id, libro_id, fecha_reserva, estado)
+            VALUES (?, ?, ?, ?)
+        ''', (session['usuario_id'], libro_id, 
+              datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), 'activa'))
+        
+        # Reducir stock
+        c.execute('''
+            UPDATE libros
+            SET stock = stock - 1
+            WHERE id = ?
+        ''', (libro_id,))
+        
+        conn.commit()
+        
+        registrar_log(session['username'], f"Reservó libro ID {libro_id}", "EXITOSO", obtener_ip())
+        flash('✅ Libro reservado correctamente. ¡Disfruta la lectura!', 'success')
+        
+    except sqlite3.Error as e:
+        conn.rollback()
+        registrar_log(session['username'], f"Error al reservar: {str(e)}", "ERROR", obtener_ip())
+        flash('❌ Ocurrió un error al procesar la reserva.', 'danger')
+    finally:
+        conn.close()
+    
+    return redirect(url_for('panel'))
+
+
+@app.route('/devolver/<int:reserva_id>', methods=['POST'])
+@requiere_login
+def devolver_libro(reserva_id):
+    """Permite devolver un libro reservado."""
+    
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    
+    try:
+        # Verificar que la reserva existe y pertenece al usuario
+        c.execute('''
+            SELECT r.id, r.libro_id, r.estado, l.titulo
+            FROM reservas r
+            JOIN libros l ON r.libro_id = l.id
+            WHERE r.id = ? AND r.usuario_id = ?
+        ''', (reserva_id, session['usuario_id']))
+        
+        reserva = c.fetchone()
+        
+        if not reserva:
+            flash('❌ Reserva no encontrada.', 'danger')
+            conn.close()
+            return redirect(url_for('perfil'))
+        
+        if reserva[2] != 'activa':
+            flash('⚠️ Esta reserva ya fue devuelta o cancelada.', 'warning')
+            conn.close()
+            return redirect(url_for('perfil'))
+        
+        # Actualizar reserva
+        c.execute('''
+            UPDATE reservas 
+            SET estado = 'devuelta', fecha_devolucion = ?
+            WHERE id = ?
+        ''', (datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), reserva_id))
+        
+        # Incrementar stock
+        c.execute('''
+            UPDATE libros
+            SET stock = stock + 1
+            WHERE id = ?
+        ''', (reserva[1],))
+        
+        conn.commit()
+        
+        registrar_log(session['username'], f"Devolvió libro: {reserva[3]}", "EXITOSO", obtener_ip())
+        flash(f'✅ Libro "{reserva[3]}" devuelto correctamente. ¡Gracias!', 'success')
+        
+    except sqlite3.Error as e:
+        conn.rollback()
+        registrar_log(session['username'], f"Error al devolver: {str(e)}", "ERROR", obtener_ip())
+        flash('❌ Ocurrió un error al procesar la devolución.', 'danger')
+    finally:
+        conn.close()
+    
+    return redirect(url_for('perfil'))
 
 
 # ============================================================
@@ -479,7 +651,14 @@ def asignar_rol():
     c = conn.cursor()
     c.execute('SELECT username FROM usuarios WHERE id = ?', (usuario_id,))
     target = c.fetchone()
+    
     if target:
+        # No permitir que un admin se quite sus propios privilegios
+        if int(usuario_id) == session['usuario_id'] and nuevo_rol != 'ADMIN':
+            flash('⚠️ No puedes quitarte tus propios privilegios de administrador.', 'warning')
+            conn.close()
+            return redirect(url_for('admin_usuarios'))
+            
         c.execute('UPDATE usuarios SET role = ? WHERE id = ?', (nuevo_rol, usuario_id))
         conn.commit()
         registrar_log(session['username'],
@@ -489,30 +668,155 @@ def asignar_rol():
     return redirect(url_for('admin_usuarios'))
 
 
+@app.route('/admin/activar_usuario/<int:usuario_id>', methods=['POST'])
+@requiere_login
+@requiere_rol('ADMIN')
+def activar_usuario(usuario_id):
+    """Activa o desactiva un usuario."""
+    accion = request.form.get('accion')
+    activo = 1 if accion == 'activar' else 0
+    
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    c.execute('SELECT username FROM usuarios WHERE id = ?', (usuario_id,))
+    target = c.fetchone()
+    
+    if target:
+        # No permitir desactivarse a sí mismo
+        if usuario_id == session['usuario_id'] and activo == 0:
+            flash('⚠️ No puedes desactivar tu propia cuenta.', 'warning')
+            conn.close()
+            return redirect(url_for('admin_usuarios'))
+            
+        c.execute('UPDATE usuarios SET activo = ? WHERE id = ?', (activo, usuario_id))
+        conn.commit()
+        estado = "activado" if activo else "desactivado"
+        registrar_log(session['username'], f"Usuario {target[0]} {estado}", "EXITOSO", obtener_ip())
+        flash(f'✅ Usuario {target[0]} {estado}.', 'success')
+    conn.close()
+    return redirect(url_for('admin_usuarios'))
+
+
 @app.route('/admin/libros', methods=['GET', 'POST'])
 @requiere_login
 @requiere_rol('ADMIN')
 def admin_libros():
-    """Agrega libros. Solo ADMIN."""
+    """Administra libros. Solo ADMIN."""
     if request.method == 'POST':
         titulo = request.form.get('titulo', '').strip()
         autor  = request.form.get('autor', '').strip()
         anio   = request.form.get('anio', '').strip()
-        if titulo and autor:
+        stock  = request.form.get('stock', '1').strip()
+        
+        if not titulo or not autor:
+            flash('⚠️ Título y autor son obligatorios.', 'warning')
+        else:
+            try:
+                stock = int(stock) if stock else 1
+                if stock < 0:
+                    stock = 1
+            except ValueError:
+                stock = 1
+                
             conn = sqlite3.connect('database.db')
             c = conn.cursor()
-            c.execute('INSERT INTO libros (titulo, autor, anio) VALUES (?, ?, ?)',
-                      (titulo, autor, anio or None))
+            c.execute('INSERT INTO libros (titulo, autor, anio, stock) VALUES (?, ?, ?, ?)',
+                      (titulo, autor, anio if anio else None, stock))
             conn.commit()
             conn.close()
             registrar_log(session['username'], f"Libro agregado: {titulo}", "EXITOSO", obtener_ip())
-            flash(f'✅ Libro "{titulo}" agregado.', 'success')
+            flash(f'✅ Libro "{titulo}" agregado con {stock} ejemplares.', 'success')
+            
     conn = sqlite3.connect('database.db')
     c = conn.cursor()
-    c.execute('SELECT * FROM libros')
+    c.execute('SELECT * FROM libros ORDER BY titulo')
     libros = c.fetchall()
     conn.close()
     return render_template('admin_libros.html', libros=libros)
+
+
+@app.route('/admin/editar_libro/<int:id>', methods=['GET', 'POST'])
+@requiere_login
+@requiere_rol('ADMIN')
+def editar_libro(id):
+    """Edita un libro existente."""
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    
+    if request.method == 'POST':
+        titulo = request.form.get('titulo', '').strip()
+        autor = request.form.get('autor', '').strip()
+        anio = request.form.get('anio', '').strip()
+        stock = request.form.get('stock', '1').strip()
+        
+        if not titulo or not autor:
+            flash('⚠️ Título y autor son obligatorios.', 'warning')
+        else:
+            try:
+                stock = int(stock) if stock else 1
+                if stock < 0:
+                    stock = 0
+            except ValueError:
+                stock = 1
+                
+            c.execute('''
+                UPDATE libros
+                SET titulo = ?, autor = ?, anio = ?, stock = ?
+                WHERE id = ?
+            ''', (titulo, autor, anio if anio else None, stock, id))
+            
+            conn.commit()
+            registrar_log(session['username'], f"Libro editado ID {id}", "EXITOSO", obtener_ip())
+            flash('✅ Libro actualizado correctamente.', 'success')
+            conn.close()
+            return redirect(url_for('admin_libros'))
+    
+    c.execute('SELECT * FROM libros WHERE id = ?', (id,))
+    libro = c.fetchone()
+    conn.close()
+    
+    if not libro:
+        flash('❌ Libro no encontrado.', 'danger')
+        return redirect(url_for('admin_libros'))
+        
+    return render_template('editar_libro.html', libro=libro)
+
+
+@app.route('/admin/eliminar_libro/<int:id>', methods=['POST'])
+@requiere_login
+@requiere_rol('ADMIN')
+def eliminar_libro(id):
+    """Elimina un libro (solo si no tiene reservas activas)."""
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    
+    # Verificar si tiene reservas activas
+    c.execute('''
+        SELECT COUNT(*) FROM reservas 
+        WHERE libro_id = ? AND estado = 'activa'
+    ''', (id,))
+    
+    reservas_activas = c.fetchone()[0]
+    
+    if reservas_activas > 0:
+        flash('⚠️ No se puede eliminar el libro porque tiene reservas activas.', 'warning')
+        conn.close()
+        return redirect(url_for('admin_libros'))
+    
+    # Obtener título para el log
+    c.execute('SELECT titulo FROM libros WHERE id = ?', (id,))
+    libro = c.fetchone()
+    titulo = libro[0] if libro else "Desconocido"
+    
+    # Eliminar libro
+    c.execute('DELETE FROM libros WHERE id = ?', (id,))
+    conn.commit()
+    conn.close()
+    
+    registrar_log(session['username'], f"Libro eliminado: {titulo}", "EXITOSO", obtener_ip())
+    flash(f'✅ Libro "{titulo}" eliminado correctamente.', 'success')
+    
+    return redirect(url_for('admin_libros'))
 
 
 # ============================================================

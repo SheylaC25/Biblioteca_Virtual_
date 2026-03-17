@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Libro · Biblioteca Segura</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #e2e8f0;
+            --muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Sora', sans-serif;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: .95rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .rol-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            padding: .3rem .8rem;
+            border-radius: 99px;
+            font-weight: 700;
+        }
+
+        .rol-ADMIN {
+            background: rgba(124, 58, 237, .1);
+            color: #c4b5fd;
+            border: 1px solid rgba(124, 58, 237, .3);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, .1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, .3);
+            padding: .4rem .9rem;
+            border-radius: 8px;
+            font-size: .8rem;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: 'Sora', sans-serif;
+            transition: all .2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, .2);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: .5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .alert {
+            padding: .85rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: .85rem;
+            border-left: 3px solid;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, .1);
+            border-color: var(--success);
+            color: #6ee7b7;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, .1);
+            border-color: var(--warning);
+            color: #fcd34d;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, .1);
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        .alert-info {
+            background: rgba(0, 212, 255, .1);
+            border-color: var(--accent);
+            color: #7dd3fc;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: .5rem;
+            font-size: .85rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px 16px 12px 45px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Sora', sans-serif;
+            font-size: .95rem;
+            transition: all .2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, .1);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--muted);
+            opacity: .5;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .stock-info {
+            background: rgba(0, 212, 255, .05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stock-info-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 212, 255, .1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .stock-info-text {
+            flex: 1;
+        }
+
+        .stock-info-text p {
+            color: var(--text);
+            font-size: .9rem;
+        }
+
+        .stock-info-text small {
+            color: var(--muted);
+            font-size: .75rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Sora', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, .2);
+        }
+
+        .btn-secondary {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, .1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, .3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, .2);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--muted);
+            font-size: .8rem;
+            margin: 1rem 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .divider span {
+            padding: 0 1rem;
+        }
+
+        .info-box {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: .85rem;
+        }
+
+        .info-box-title {
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: .5rem;
+        }
+
+        .info-box-item {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            color: var(--muted);
+            padding: .25rem 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .card {
+                padding: 1.5rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            nav {
+                padding: 1rem;
+            }
+
+            .nav-title {
+                display: none;
+            }
+        }
+
+        /* Tooltips */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+
+        [data-tooltip]:before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 8px;
+            background: var(--surface2);
+            color: var(--text);
+            font-size: .7rem;
+            border-radius: 4px;
+            white-space: nowrap;
+            border: 1px solid var(--border);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 10;
+        }
+
+        [data-tooltip]:hover:before {
+            opacity: 1;
+        }
+
+        /* Badge para ID */
+        .id-badge {
+            display: inline-block;
+            padding: .2rem .6rem;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            font-size: .7rem;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-left: .5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-left">
+            <div class="logo-icon">📚</div>
+            <span class="nav-title">BIBLIOTECA SEGURA</span>
+        </div>
+        <div class="nav-right">
+            <span class="rol-badge rol-{{ session['rol'] }}">{{ session['rol'] }}</span>
+            <span style="font-size:.85rem;color:var(--muted)">{{ session['username'] }}</span>
+            <a href="/logout" class="btn-logout">Salir</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>✏️ Editar Libro</h1>
+                <p>Modifica los detalles del libro en el catálogo</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% if libro %}
+            <div class="stock-info">
+                <div class="stock-info-icon">📊</div>
+                <div class="stock-info-text">
+                    <p><strong>ID del Libro:</strong> <span class="id-badge">{{ libro[0] }}</span></p>
+                    <p><strong>Stock actual:</strong> {{ libro[4] }} ejemplares</p>
+                    <small>Modifica el stock según sea necesario</small>
+                </div>
+            </div>
+
+            <form action="{{ url_for('editar_libro', id=libro[0]) }}" method="POST">
+                <div class="form-group">
+                    <label for="titulo">📖 Título del libro</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📕</span>
+                        <input type="text" id="titulo" name="titulo" value="{{ libro[1] }}"
+                            placeholder="Ej: Cien Años de Soledad" required maxlength="200">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="autor">✍️ Autor</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="autor" name="autor" value="{{ libro[2] }}"
+                            placeholder="Ej: Gabriel García Márquez" required maxlength="100">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="anio">📅 Año de publicación</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🗓️</span>
+                        <input type="number" id="anio" name="anio" value="{{ libro[3] or '' }}" placeholder="Ej: 1967"
+                            min="1000" max="2026" step="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">📦 Stock (ejemplares disponibles)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔢</span>
+                        <input type="number" id="stock" name="stock" value="{{ libro[4] }}"
+                            placeholder="Cantidad de ejemplares" min="0" max="999" step="1" required>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary" data-tooltip="Guardar cambios">
+                        💾 Guardar Cambios
+                    </button>
+                    <a href="{{ url_for('admin_libros') }}" class="btn btn-secondary" data-tooltip="Cancelar y volver">
+                        ↩️ Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <div class="divider">
+                <span>Opciones avanzadas</span>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">⚠️ Zona de peligro</div>
+                <div class="info-box-item">
+                    <span>🗑️</span>
+                    <span style="flex: 1;">¿Quieres eliminar este libro?</span>
+                    <form action="{{ url_for('eliminar_libro', id=libro[0]) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('¿Estás completamente seguro de eliminar " {{ libro[1] }}"?\nEsta
+                            acción NO se puede deshacer.')" data-tooltip="Eliminar permanentemente">
+                            Eliminar
+                        </button>
+                    </form>
+                </div>
+                <div style="margin-top: .5rem; font-size: .7rem; color: var(--muted);">
+                    <p>⚠️ Solo elimina si el libro no tiene reservas activas</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 1rem; text-align: center;">
+                <a href="{{ url_for('admin_libros') }}"
+                    style="color: var(--muted); font-size: .8rem; text-decoration: none;">
+                    ← Volver al listado de libros
+                </a>
+            </div>
+
+            {% else %}
+            <div style="text-align: center; padding: 2rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🔍</div>
+                <h2 style="margin-bottom: 1rem;">Libro no encontrado</h2>
+                <p style="color: var(--muted); margin-bottom: 2rem;">El libro que intentas editar no existe o ha sido
+                    eliminado.</p>
+                <a href="{{ url_for('admin_libros') }}" class="btn btn-primary"
+                    style="display: inline-block; padding: .8rem 2rem;">
+                    Volver a Administración
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Información de seguridad -->
+        <div style="text-align: center; margin-top: 1rem; padding: 1rem; color: var(--muted); font-size: 0.7rem;">
+            <p>🔒 Todos los cambios son registrados en logs de auditoría</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-ocultar alerts después de 5 segundos
+        document.querySelectorAll('.alert').forEach(alert => {
+            setTimeout(() => {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            }, 5000);
+        });
+
+        // Validación del formulario
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const titulo = document.getElementById('titulo').value.trim();
+            const autor = document.getElementById('autor').value.trim();
+            const stock = parseInt(document.getElementById('stock').value);
+
+            if (!titulo || !autor) {
+                e.preventDefault();
+                alert('❌ Título y autor son obligatorios');
+                return;
+            }
+
+            if (stock < 0) {
+                e.preventDefault();
+                alert('❌ El stock no puede ser negativo');
+                return;
+            }
+
+            if (stock > 999) {
+                e.preventDefault();
+                alert('❌ El stock máximo es 999 ejemplares');
+                return;
+            }
+        });
+
+        // Confirmación para botón eliminar
+        document.querySelectorAll('.btn-danger').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                if (!confirm('¿Estás seguro de eliminar este libro?\nEsta acción es permanente.')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

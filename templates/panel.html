@@ -1,156 +1,667 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panel · Biblioteca Segura</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root { --bg:#0a0e17;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;--accent:#00d4ff;--accent2:#7c3aed;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b; }
-  * { margin:0;padding:0;box-sizing:border-box; }
-  body { background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh; }
-  nav { background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between; }
-  .nav-left { display:flex;align-items:center;gap:12px; }
-  .logo-icon { width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem; }
-  .nav-title { font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.95rem; }
-  .nav-right { display:flex;align-items:center;gap:1rem; }
-  .rol-badge { font-family:'JetBrains Mono',monospace;font-size:.75rem;padding:.3rem .8rem;border-radius:99px;font-weight:700; }
-  .rol-USER    { background:rgba(0,212,255,.1); color:var(--accent); border:1px solid rgba(0,212,255,.3); }
-  .rol-ADMIN   { background:rgba(124,58,237,.1);color:#c4b5fd;border:1px solid rgba(124,58,237,.3); }
-  .rol-AUDITOR { background:rgba(245,158,11,.1);color:#fcd34d;border:1px solid rgba(245,158,11,.3); }
-  .btn-logout { background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.3);padding:.4rem .9rem;border-radius:8px;font-size:.8rem;cursor:pointer;text-decoration:none;font-family:'Sora',sans-serif; }
-  .container { max-width:960px;margin:0 auto;padding:2rem 1rem; }
-  .welcome { margin-bottom:2rem; }
-  .welcome h1 { font-size:1.6rem;margin-bottom:.3rem; }
-  .welcome p  { color:var(--muted);font-size:.9rem; }
-  .alert { padding:.85rem 1rem;border-radius:8px;margin-bottom:1.5rem;font-size:.85rem;border-left:3px solid; }
-  .alert-success { background:rgba(16,185,129,.1);border-color:var(--success);color:#6ee7b7; }
-  .alert-warning { background:rgba(245,158,11,.1);border-color:var(--warning);color:#fcd34d; }
-  .alert-danger  { background:rgba(239,68,68,.1);border-color:var(--danger);color:#fca5a5; }
-  .alert-info    { background:rgba(0,212,255,.1);border-color:var(--accent);color:#7dd3fc; }
-  /* Tarjetas de acceso rápido */
-  .cards { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem; }
-  .card-link { background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;text-decoration:none;color:var(--text);transition:border-color .2s,transform .15s;display:block; }
-  .card-link:hover { border-color:var(--accent);transform:translateY(-2px); }
-  .card-link .icon { font-size:2rem;margin-bottom:.8rem; }
-  .card-link h3 { font-size:.95rem;margin-bottom:.3rem; }
-  .card-link p  { font-size:.78rem;color:var(--muted); }
-  /* Tabla libros */
-  .section { background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem; }
-  .section h2 { font-size:1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem; }
-  table { width:100%;border-collapse:collapse; }
-  th { text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.6rem .8rem;border-bottom:1px solid var(--border); }
-  td { padding:.75rem .8rem;font-size:.88rem;border-bottom:1px solid rgba(30,45,69,.5); }
-  tr:last-child td { border-bottom:none; }
-  .badge-disp { background:rgba(16,185,129,.1);color:var(--success);border:1px solid rgba(16,185,129,.3);padding:.2rem .6rem;border-radius:99px;font-size:.75rem; }
-  /* Sección de acceso según rol */
-  .rbac-info { background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.2rem;margin-bottom:1.5rem; }
-  .rbac-info h3 { font-size:.85rem;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-bottom:.6rem; }
-  .rbac-row { display:flex;align-items:center;gap:.5rem;font-size:.82rem;padding:.25rem 0; }
-  .rbac-ok  { color:var(--success); } .rbac-no { color:var(--muted); }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel · Biblioteca Segura</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d45;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .nav-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .rol-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      padding: .3rem .8rem;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .rol-USER {
+      background: rgba(0, 212, 255, .1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 212, 255, .3);
+    }
+
+    .rol-ADMIN {
+      background: rgba(124, 58, 237, .1);
+      color: #c4b5fd;
+      border: 1px solid rgba(124, 58, 237, .3);
+    }
+
+    .rol-AUDITOR {
+      background: rgba(245, 158, 11, .1);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, .3);
+    }
+
+    .btn-logout {
+      background: rgba(239, 68, 68, .1);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, .3);
+      padding: .4rem .9rem;
+      border-radius: 8px;
+      font-size: .8rem;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: 'Sora', sans-serif;
+      transition: all .2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, .2);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .welcome {
+      margin-bottom: 2rem;
+    }
+
+    .welcome h1 {
+      font-size: 1.6rem;
+      margin-bottom: .3rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .alert {
+      padding: .85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: .85rem;
+      border-left: 3px solid;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .alert-success {
+      background: rgba(16, 185, 129, .1);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, .1);
+      border-color: var(--warning);
+      color: #fcd34d;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, .1);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .alert-info {
+      background: rgba(0, 212, 255, .1);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
+
+    /* Tarjetas de acceso rápido */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .card-link {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: all .2s;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transition: transform .2s;
+    }
+
+    .card-link:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-link .icon {
+      font-size: 2rem;
+      margin-bottom: .8rem;
+    }
+
+    .card-link h3 {
+      font-size: .95rem;
+      margin-bottom: .3rem;
+    }
+
+    .card-link p {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* Tabla libros */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .section h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      padding: .6rem .8rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: .75rem .8rem;
+      font-size: .88rem;
+      border-bottom: 1px solid rgba(30, 45, 69, .5);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge-disp {
+      background: rgba(16, 185, 129, .1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, .3);
+      padding: .2rem .6rem;
+      border-radius: 99px;
+      font-size: .75rem;
+    }
+
+    .badge-stock {
+      background: rgba(0, 212, 255, .1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 212, 255, .3);
+      padding: .2rem .6rem;
+      border-radius: 99px;
+      font-size: .75rem;
+    }
+
+    .btn-accion {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: .8rem;
+      margin: 2px;
+      transition: all .2s;
+    }
+
+    .btn-accion:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    .btn-editar {
+      background: #3498db;
+      color: white;
+    }
+
+    .btn-eliminar {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .btn-reservar {
+      background: #2ecc71;
+      color: white;
+    }
+
+    .btn-disabled {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-disabled:hover {
+      transform: none;
+    }
+
+    /* Sección de acceso según rol */
+    .rbac-info {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .rbac-info h3 {
+      font-size: .85rem;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: .6rem;
+    }
+
+    .rbac-row {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .82rem;
+      padding: .25rem 0;
+    }
+
+    .rbac-ok {
+      color: var(--success);
+    }
+
+    .rbac-no {
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav {
+        padding: 1rem;
+      }
+
+      .nav-title {
+        display: none;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      td {
+        font-size: .8rem;
+        padding: .5rem;
+      }
+    }
+
+    /* Tooltips */
+    [data-tooltip] {
+      position: relative;
+      cursor: help;
+    }
+
+    [data-tooltip]:before {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 8px;
+      background: var(--surface2);
+      color: var(--text);
+      font-size: .7rem;
+      border-radius: 4px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 10;
+    }
+
+    [data-tooltip]:hover:before {
+      opacity: 1;
+    }
+  </style>
 </head>
+
 <body>
-<nav>
-  <div class="nav-left">
-    <div class="logo-icon">📚</div>
-    <span class="nav-title">BIBLIOTECA SEGURA</span>
-  </div>
-  <div class="nav-right">
-    <span class="rol-badge rol-{{ session['rol'] }}">{{ session['rol'] }}</span>
-    <span style="font-size:.85rem;color:var(--muted)">{{ session['username'] }}</span>
-    <a href="/logout" class="btn-logout">Salir</a>
-  </div>
-</nav>
+  <nav>
+    <div class="nav-left">
+      <div class="logo-icon">📚</div>
+      <span class="nav-title">BIBLIOTECA SEGURA</span>
+    </div>
+    <div class="nav-right">
+      <span class="rol-badge rol-{{ session['rol'] }}">{{ session['rol'] }}</span>
+      <span style="font-size:.85rem;color:var(--muted)" data-tooltip="ID: {{ session['usuario_id'] }}">{{
+        session['username'] }}</span>
+      <a href="/logout" class="btn-logout">Salir</a>
+    </div>
+  </nav>
 
-<div class="container">
-  <div class="welcome">
-    <h1>👋 Bienvenido, {{ session['username'] }}</h1>
-    <p>Has iniciado sesión correctamente con autenticación de dos factores.</p>
-  </div>
+  <div class="container">
+    <div class="welcome">
+      <h1>👋 Bienvenido, {{ session['username'] }}</h1>
+      <p>Has iniciado sesión correctamente con autenticación de dos factores.</p>
+    </div>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in messages %}
-      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
     {% endfor %}
-  {% endwith %}
+    {% endif %}
+    {% endwith %}
 
-  <!-- Accesos según ROL (RBAC) -->
-  <div class="rbac-info">
-    <h3>// CONTROL DE ACCESO - Tu rol: {{ session['rol'] }}</h3>
-    <div class="rbac-row">
-      <span class="rbac-ok">✅</span> Ver catálogo de libros (todos los roles)
+    <!-- Accesos según ROL (RBAC) -->
+    <div class="rbac-info">
+      <h3>// CONTROL DE ACCESO BASADO EN ROLES (RBAC)</h3>
+      <div class="rbac-row">
+        <span class="rbac-ok">✅</span> Ver catálogo de libros (todos los roles)
+      </div>
+      <div class="rbac-row">
+        <span class="rbac-ok">✅</span> Ver tu perfil y reservas (todos los roles)
+      </div>
+
+      {% if session['rol'] == 'ADMIN' %}
+      <div class="rbac-row"><span class="rbac-ok">✅</span> Gestionar usuarios y asignar roles (ADMIN)</div>
+      <div class="rbac-row"><span class="rbac-ok">✅</span> Agregar, editar y eliminar libros (ADMIN)</div>
+      <div class="rbac-row"><span class="rbac-ok">✅</span> Ver logs de auditoría (ADMIN)</div>
+
+      {% elif session['rol'] == 'AUDITOR' %}
+      <div class="rbac-row"><span class="rbac-ok">✅</span> Ver logs de auditoría (AUDITOR)</div>
+      <div class="rbac-row"><span class="rbac-no">🚫</span> Gestionar usuarios — solo ADMIN</div>
+      <div class="rbac-row"><span class="rbac-no">🚫</span> Modificar catálogo — solo ADMIN</div>
+
+      {% elif session['rol'] == 'USER' %}
+      <div class="rbac-row"><span class="rbac-ok">✅</span> Reservar libros (USER)</div>
+      <div class="rbac-row"><span class="rbac-ok">✅</span> Ver tus reservas activas (USER)</div>
+      <div class="rbac-row"><span class="rbac-no">🚫</span> Panel de administración — solo ADMIN</div>
+      <div class="rbac-row"><span class="rbac-no">🚫</span> Logs de auditoría — solo AUDITOR / ADMIN</div>
+      {% endif %}
     </div>
-    <div class="rbac-row">
-      <span class="rbac-ok">✅</span> Ver tu perfil (todos los roles)
+
+    <!-- Accesos rápidos según rol -->
+    <div class="cards">
+      <a href="/perfil" class="card-link">
+        <div class="icon">👤</div>
+        <h3>Mi Perfil</h3>
+        <p>Ver información de tu cuenta y reservas</p>
+      </a>
+
+      {% if session['rol'] == 'ADMIN' %}
+      <a href="/admin/usuarios" class="card-link">
+        <div class="icon">👥</div>
+        <h3>Gestionar Usuarios</h3>
+        <p>Ver todos los usuarios y asignar roles</p>
+      </a>
+      <a href="/admin/libros" class="card-link">
+        <div class="icon">➕</div>
+        <h3>Agregar Libros</h3>
+        <p>Administrar el catálogo completo</p>
+      </a>
+      {% endif %}
+
+      {% if session['rol'] in ['ADMIN', 'AUDITOR'] %}
+      <a href="/logs" class="card-link">
+        <div class="icon">📋</div>
+        <h3>Logs de Auditoría</h3>
+        <p>Registros de acceso (solo lectura)</p>
+      </a>
+      {% endif %}
     </div>
-    {% if session['rol'] == 'ADMIN' %}
-    <div class="rbac-row"><span class="rbac-ok">✅</span> Gestionar usuarios y asignar roles (ADMIN)</div>
-    <div class="rbac-row"><span class="rbac-ok">✅</span> Agregar libros (ADMIN)</div>
-    <div class="rbac-row"><span class="rbac-ok">✅</span> Ver logs de auditoría (ADMIN)</div>
-    {% elif session['rol'] == 'AUDITOR' %}
-    <div class="rbac-row"><span class="rbac-ok">✅</span> Ver logs de auditoría (AUDITOR)</div>
-    <div class="rbac-row"><span class="rbac-no">🚫</span> Gestionar usuarios — solo ADMIN</div>
-    {% else %}
-    <div class="rbac-row"><span class="rbac-no">🚫</span> Panel de administración — solo ADMIN</div>
-    <div class="rbac-row"><span class="rbac-no">🚫</span> Logs de auditoría — solo AUDITOR / ADMIN</div>
-    {% endif %}
+
+    <!-- Catálogo de libros (todos los roles) -->
+    <div class="section">
+      <h2>
+        <span>📚 Catálogo de Libros</span>
+        {% if session['rol'] == 'ADMIN' %}
+        <span style="font-size:.7rem; color: var(--muted); margin-left: auto;">Total: {{ libros|length }} libros</span>
+        {% endif %}
+      </h2>
+
+      {% if libros %}
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>Año</th>
+              <th>Disponibilidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for libro in libros %}
+            <tr>
+              <td style="color:var(--muted);font-family:'JetBrains Mono',monospace">{{ libro[0] }}</td>
+              <td><strong>{{ libro[1] }}</strong></td>
+              <td>{{ libro[2] }}</td>
+              <td style="color:var(--muted)">{{ libro[3] or '—' }}</td>
+
+              <!-- ESTADO SEGÚN STOCK -->
+              <td>
+                {% if libro[4] > 0 %}
+                <span class="badge-disp" data-tooltip="{{ libro[4] }} ejemplares disponibles">
+                  📦 {{ libro[4] }} disp.
+                </span>
+                {% else %}
+                <span
+                  style="color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; border: 1px solid rgba(239, 68, 68, 0.3);">
+                  ⛔ Agotado
+                </span>
+                {% endif %}
+              </td>
+
+              <!-- ACCIONES SEGÚN ROL -->
+              <td>
+                {% if session.get('usuario_id') %}
+
+                {% if session["rol"] == "ADMIN" %}
+                <!-- Botones para ADMIN -->
+                <a href="{{ url_for('editar_libro', id=libro[0]) }}" style="text-decoration: none;">
+                  <button class="btn-accion btn-editar" data-tooltip="Editar libro">
+                    ✏️ Editar
+                  </button>
+                </a>
+
+                <form action="{{ url_for('eliminar_libro', id=libro[0]) }}" method="POST" style="display: inline;">
+                  <button type="submit" class="btn-accion btn-eliminar"
+                    onclick="return confirm('¿Estás seguro de eliminar el libro " {{ libro[1] }}"?\nEsta acción no se
+                    puede deshacer.')" data-tooltip="Eliminar libro">
+                    🗑️ Eliminar
+                  </button>
+                </form>
+
+                {% elif session["rol"] == "USER" %}
+                <!-- Botones para USER -->
+                {% if libro[4] > 0 %}
+                <a href="{{ url_for('reservar_libro', libro_id=libro[0]) }}" style="text-decoration: none;">
+                  <button class="btn-accion btn-reservar" onclick="return confirm('¿Confirmar reserva de " {{ libro[1]
+                    }}"?')" data-tooltip="Reservar este libro">
+                    📖 Reservar
+                  </button>
+                </a>
+                {% else %}
+                <span class="btn-accion btn-disabled" data-tooltip="No hay ejemplares disponibles">
+                  ⛔ Sin stock
+                </span>
+                {% endif %}
+
+                {% elif session["rol"] == "AUDITOR" %}
+                <!-- Auditor: solo lectura -->
+                <span
+                  style="color: var(--muted); font-size: 0.8rem; background: var(--surface2); padding: 6px 10px; border-radius: 5px;">
+                  🔍 Solo lectura
+                </span>
+                {% endif %}
+
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align: center; padding: 3rem; color: var(--muted);">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+        <p style="font-size: 1.1rem;">No hay libros disponibles en este momento.</p>
+        {% if session['rol'] == 'ADMIN' %}
+        <p style="margin-top: 1rem;">
+          <a href="/admin/libros" style="color: var(--accent);">Agregar el primer libro</a>
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Información de seguridad (visible para todos) -->
+    <div
+      style="text-align: center; margin-top: 2rem; padding: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem;">
+      <p>🔒 Todos los accesos son registrados en logs de auditoría</p>
+      <p>Principios aplicados: Confidencialidad, Integridad, Disponibilidad (Tríada CID)</p>
+    </div>
   </div>
 
-  <!-- Accesos rápidos según rol -->
-  <div class="cards">
-    <a href="/perfil" class="card-link">
-      <div class="icon">👤</div>
-      <h3>Mi Perfil</h3>
-      <p>Ver información de tu cuenta</p>
-    </a>
+  <!-- Script para confirmaciones mejoradas -->
+  <script>
+    // Confirmación personalizada para acciones
+    document.querySelectorAll('form[onsubmit*="confirm"]').forEach(form => {
+      form.addEventListener('submit', function (e) {
+        if (!confirm(this.getAttribute('onsubmit').replace('return confirm(', '').replace(')', ''))) {
+          e.preventDefault();
+        }
+      });
+    });
 
-    {% if session['rol'] == 'ADMIN' %}
-    <a href="/admin/usuarios" class="card-link">
-      <div class="icon">👥</div>
-      <h3>Gestionar Usuarios</h3>
-      <p>Ver todos los usuarios y asignar roles</p>
-    </a>
-    <a href="/admin/libros" class="card-link">
-      <div class="icon">➕</div>
-      <h3>Agregar Libros</h3>
-      <p>Administrar el catálogo</p>
-    </a>
-    {% endif %}
-
-    {% if session['rol'] in ['ADMIN', 'AUDITOR'] %}
-    <a href="/logs" class="card-link">
-      <div class="icon">📋</div>
-      <h3>Logs de Auditoría</h3>
-      <p>Registros de acceso (solo lectura)</p>
-    </a>
-    {% endif %}
-  </div>
-
-  <!-- Catálogo de libros (todos los roles) -->
-  <div class="section">
-    <h2>📚 Catálogo de Libros</h2>
-    {% if libros %}
-    <table>
-      <thead>
-        <tr><th>#</th><th>Título</th><th>Autor</th><th>Año</th><th>Estado</th></tr>
-      </thead>
-      <tbody>
-        {% for libro in libros %}
-        <tr>
-          <td style="color:var(--muted);font-family:'JetBrains Mono',monospace">{{ libro[0] }}</td>
-          <td><strong>{{ libro[1] }}</strong></td>
-          <td>{{ libro[2] }}</td>
-          <td style="color:var(--muted)">{{ libro[3] or '—' }}</td>
-          <td><span class="badge-disp">Disponible</span></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <p style="color:var(--muted);font-size:.9rem">No hay libros disponibles aún.</p>
-    {% endif %}
-  </div>
-</div>
+    // Auto-ocultar alerts después de 5 segundos
+    document.querySelectorAll('.alert').forEach(alert => {
+      setTimeout(() => {
+        alert.style.transition = 'opacity 0.5s';
+        alert.style.opacity = '0';
+        setTimeout(() => alert.remove(), 500);
+      }, 5000);
+    });
+  </script>
 </body>
+
 </html>
